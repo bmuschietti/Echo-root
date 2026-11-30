@@ -4,13 +4,13 @@ import cv2
 import os
 
 # --- Parámetros ---
-RUTA_REF = "bruno/volumenes/superficial/3fixed/suma_3fixed.nii.gz"                  # suma elegida como referencia
-OTRAS = [("bruno/volumenes/superficial/2fixed/suma_2fixed.nii.gz", -60, 2),             # (ruta, ángulo horario de la referencia a esa suma)
-         ("bruno/volumenes/superficial/5fixed/suma_5fixed.nii.gz", 120, 5),
-         ("bruno/volumenes/superficial/6fixed/suma_6fixed.nii.gz", 180, 6),
-         ("bruno/volumenes/superficial/4fixed/suma_4fixed.nii.gz", 60, 4)]
+RUTA_REF = "bruno/volumenes/superficial/6fixed/suma_6fixed.nii.gz"                  # suma elegida como referencia
+OTRAS = [("bruno/volumenes/superficial/2fixed/suma_2fixed.nii.gz", 120, 2),             # (ruta, ángulo horario de la referencia a esa suma)
+         ("bruno/volumenes/superficial/5fixed/suma_5fixed.nii.gz", -60, 5),
+         ("bruno/volumenes/superficial/3fixed/suma_3fixed.nii.gz", 180, 3),
+         ("bruno/volumenes/superficial/4fixed/suma_4fixed.nii.gz", -120, 4)]
 OUT = "bruno/volumenes/superficial/final/atlas"
-ITERACIONES = 30   # confirmar
+ITERACIONES = 500   # confirmar
 # -----------------------------
 os.makedirs(OUT, exist_ok=True)
 
@@ -64,7 +64,7 @@ p["ImagePyramidSchedule"] = ["8", "8", "1", "4", "4", "1", "2", "2", "1"]
 p["MaximumNumberOfIterations"] = [str(ITERACIONES)]
 p["NumberOfSpatialSamples"] = ["200000"]
 p["DefaultPixelValue"] = ["0"]
-p["ImageSampler"] = ["Full"]
+#p["ImageSampler"] = ["Full"]
 p["ResultImagePixelType"] = ["float"]
 pm.AddParameterMap(p)
 
@@ -97,19 +97,9 @@ for i, (ruta, ang, nro) in enumerate(OTRAS, 1):
 atlas = np.sum(alineadas, axis=0).astype(np.float32)
 out = itk.image_from_array(atlas)
 out.CopyInformation(ref)
-itk.imwrite(out, os.path.join(OUT, "atlas_3fixed.nii.gz"))
+itk.imwrite(out, os.path.join(OUT, "atlas_6fixed.nii.gz"))
 print("Atlas guardado en", OUT)
 
 
-#pipeline final
-##tomar las sumas con los 3 o 6 fixed distintos y registrarlas 
-##luego promediarlas
-##una vez que se tiene el ATLAS:
-###empezar todo de nuevo pero registrando solo al atlas y no entre sí
 
-#bueno quiero que me armes un archivo de texto .md con todos los detalles necesarios para resolver esto. 
-#que describa el pipeline completo con cada codigo con su input/output, paso por paso que se hace. 
-#me gustaria que en cada paso exista la opcion de guardar el volumen producto de ese paso, quizas comentando o descomentando una linea. para algo estilo debug. 
-#que el archivo especifique si hay que armar algun sciprt secundario con funciones que luego usamos, 
-#porque algunos de los scripts actuales no estan con funciones sino todo suelto. 
-#sino que aclare que script importar, todos estan en la misma crptea y no te preocupes por los nombres de los archivos, eso lo agrego yo
+
