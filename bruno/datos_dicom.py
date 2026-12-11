@@ -1,6 +1,6 @@
 import pydicom, numpy as np
 
-def resumen(ruta, vel_z=25.0):
+def resumen(ruta, vel_z=15.5):
     d = pydicom.dcmread(ruta)
     print("\n###", ruta)
     print("Frames:", getattr(d, "NumberOfFrames", None), "| shape:", d.pixel_array.shape)
@@ -34,5 +34,5 @@ def resumen(ruta, vel_z=25.0):
         if el.tag != (0x7FE0, 0x0010):
             print(el.tag, el.name, "=", str(el.value)[:80])
 
-for ruta in ["data/Escaneo 22-7/Superficial/006.dcm"]:
+for ruta in ["data/Escaneo 22-7/Superficial/001.dcm"]:
     resumen(ruta)

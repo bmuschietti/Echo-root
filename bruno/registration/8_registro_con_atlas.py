@@ -14,9 +14,9 @@ DICOMS = [("bruno/volumenes/superficial/vol_1.nii.gz", 60, "1"),     # (volumen 
 OUT = "bruno/volumenes/superficial/registro_con_atlas"
 
 # --- Parámetros ---
-ITER_RIGIDO, ITER_BSPLINE = "500", "300"
-GRILLA_MM, SCHEDULE_GRILLA = ["10", "10", "20"], ["4", "2", "2"]
-PESO_PENAL, PESO_PROPIEDAD, PESO_ORTONORM, PESO_LINEAL = "0", "20", "1", "100"
+ITER_RIGIDO, ITER_BSPLINE = "500", "500"
+GRILLA_MM, SCHEDULE_GRILLA = ["10", "10", "20"], ["4", "2", "1"]
+PESO_PENAL, PESO_PROPIEDAD, PESO_ORTONORM, PESO_LINEAL = "1", "20", "1", "100"
 # -----------------------------
 os.makedirs(OUT, exist_ok=True)
 
@@ -128,9 +128,9 @@ for ruta, ang, nro in DICOMS:
     bs["Metric"] = ["AdvancedMeanSquares", "TransformRigidityPenalty"]
     bs["Metric0Weight"] = ["1.0"]
     bs["Metric1Weight"] = [PESO_PENAL]
-    bs["PropernessConditionWeight"] = [PESO_PROPIEDAD]
-    bs["OrthonormalityConditionWeight"] = [PESO_ORTONORM]
-    bs["LinearityConditionWeight"] = [PESO_LINEAL]
+    #bs["PropernessConditionWeight"] = [PESO_PROPIEDAD]
+    #bs["OrthonormalityConditionWeight"] = [PESO_ORTONORM]
+    #bs["LinearityConditionWeight"] = [PESO_LINEAL]
     pm.AddParameterMap(bs)
 
     for nombre, im in [("fixed", fixed), ("moving", moving)]:

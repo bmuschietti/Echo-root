@@ -2,13 +2,13 @@ import itk
 import numpy as np
 
 # --- Parámetros ---
-RUTA_FIXED = "bruno/volumenes/superficial/registro6_3/fixed.nii.gz"
-RUTA_MOVING = "bruno/volumenes/superficial/registro6_3/moving_registrado_bspline.nii.gz"
-RUTA_MOVING_ORIG = "bruno/volumenes/superficial/registro6_3/moving_original.nii.gz"  # grilla de origen del móvil
-RUTA_TRANSFORM = ["bruno/volumenes/superficial/registro6_3/transform_params_rigid.txt", 
-                  "bruno/volumenes/superficial/registro6_3/transform_params_bspline.txt"]  # último archivo de la cadena (ajustar)
-RUTA_SALIDA = "bruno/volumenes/superficial/registro6_3/producto.nii.gz"
-RUTA_MASCARA = "bruno/volumenes/superficial/registro6_3/mascara_validez.nii.gz"
+RUTA_FIXED = "bruno/volumenes/superficial_22_7/registro6_3/fixed.nii.gz"
+RUTA_MOVING = "bruno/volumenes/superficial_22_7/registro6_3/moving_registrado_bspline.nii.gz"
+RUTA_MOVING_ORIG = "bruno/volumenes/superficial_22_7/registro6_3/moving_original.nii.gz"  # grilla de origen del móvil
+RUTA_TRANSFORM = ["bruno/volumenes/superficial_22_7/registro6_3/transform_params_rigid.txt", 
+                  "bruno/volumenes/superficial_22_7/registro6_3/transform_params_bspline.txt"]  # último archivo de la cadena (ajustar)
+RUTA_SALIDA = "bruno/volumenes/superficial_22_7/registro6_3/producto.nii.gz"
+RUTA_MASCARA = "bruno/volumenes/superficial_22_7/registro6_3/mascara_validez.nii.gz"
 P_BAJO, P_ALTO = 1.0, 99.0  # percentiles de normalización (por definir)
 
 

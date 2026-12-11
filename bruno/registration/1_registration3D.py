@@ -21,7 +21,7 @@ import itk
 
 # ---------------- Configuración ----------------
 MM_PER_PIXEL_XY = 0.156661 #dato del dicom
-MM_PER_FRAME_Z = 1.311345 #vel_z (mm/s) * tiempo medio entre frames (s)
+MM_PER_FRAME_Z = 0.813 #vel_z (mm/s) * tiempo medio entre frames (s)  #usa velocidad 15.5 mm/s
 CROP_FILA_MIN, CROP_FILA_MAX = 115, 690 #visto a ojo
 CROP_COL_MIN, CROP_COL_MAX = 400, 620
 # ------------------------------------------------
@@ -50,9 +50,9 @@ def mse(a, b):
 
 
 def main():
-    vol_a = cargar_dicom("data/Escaneo 22-7/Superficial/006.dcm")
-    vol_b = cargar_dicom("data/Escaneo 22-7/Superficial/003.dcm")
-    out = "bruno/volumenes/superficial/registro6_3"
+    vol_a = cargar_dicom("data/Escaneo 22-7/Superficial/002.dcm")
+    vol_b = cargar_dicom("data/Escaneo 22-7/Superficial/005.dcm")
+    out = "bruno/volumenes/superficial_22_7/registro2_5"
     os.makedirs(out, exist_ok=True)
 
     print("shapes:", vol_a.shape, vol_b.shape)
