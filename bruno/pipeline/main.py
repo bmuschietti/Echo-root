@@ -2,6 +2,7 @@
 import os
 import numpy as np
 import pydicom
+import time
 
 from etapa1_opuestos import etapa1
 from etapa2_segmentacion import etapa2
@@ -13,6 +14,7 @@ CARPETA_DICOM = "data/Escaneo 22-7/Superficial"   # contiene 001.dcm ... 006.dcm
 OUT_BASE = "bruno/volumenes/superficial_22_7"
 ETAPAS = [1, 2, 3, 4]    # etapas a correr
 FIXEDS = None            # ej. ["006"] para restringir etapas 3 y 4; None = los 6
+RENOMBRAR = False
 
 CFG = {
     # Etapa 1
@@ -41,9 +43,44 @@ CFG = {
 }
 # -------------------------------
 
+def fmt(s):
+    h, r = divmod(int(s), 3600)
+    m, s = divmod(r, 60)
+    return f"{h}h {m}m {s}s"
+
 IDS = [f"{i:03d}" for i in range(1, 7)]
 # Nombres de carpeta de los 6 productos: 001_004, 002_005, ..., 006_003
 PARES = [f"{IDS[i]}_{IDS[(i + 3) % 6]}" for i in range(6)]
+
+def rename_dicom_files_sequentially(dicom_folder):
+    """
+    Rename DICOM files in a folder sequentially based on their acquisition time.
+
+    Args:
+        dicom_folder (str): Path to the folder containing DICOM files.
+    """
+
+    print(f"Renaming files in {dicom_folder} based on acquisition time...")
+
+    dicom_files = [f for f in os.listdir(dicom_folder) if f.endswith(".dcm")]
+
+    # Extract acquisition time and associate with filename
+    file_times = []
+    for f in dicom_files:
+        ds = pydicom.dcmread(os.path.join(dicom_folder, f), stop_before_pixels=True)
+        time = ds.get("AcquisitionTime", "000000")
+        file_times.append((f, time))
+
+    # Sort by time
+    file_times.sort(key=lambda x: x[1])
+
+    # Rename or number sequentially
+    for idx, (f, t) in enumerate(file_times, 1):
+        old_path = os.path.join(dicom_folder, f)
+        new_filename = f"{idx:03d}.dcm"  
+        new_path = os.path.join(dicom_folder, new_filename)
+        os.rename(old_path, new_path)
+        print(f"{f} -> {new_filename}")
 
 
 def cargar_dicom(path):
@@ -54,14 +91,28 @@ def cargar_dicom(path):
 if __name__ == "__main__":
     os.makedirs(OUT_BASE, exist_ok=True)
 
+    if RENOMBRAR:
+        rename_dicom_files_sequentially(CARPETA_DICOM)    
     if 1 in ETAPAS:  # los DICOM solo se cargan si hace falta la etapa 1
+        t0 = time.perf_counter()
         vols = {i: cargar_dicom(os.path.join(CARPETA_DICOM, f"{i}.dcm")) for i in IDS}
         etapa1(vols, OUT_BASE, CFG)
         del vols
+        tiempos = time.perf_counter() - t0
+        print(f"tardó {fmt(tiempos)}")
     if 2 in ETAPAS:
+        t0 = time.perf_counter()
         etapa2(PARES, OUT_BASE, CFG)
+        tiempos = time.perf_counter() - t0
+        print(f"tardó {fmt(tiempos)}")
     if 3 in ETAPAS:
+        t0 = time.perf_counter()
         etapa3(PARES, OUT_BASE, CFG, FIXEDS)
+        tiempos = time.perf_counter() - t0
+        print(f"tardó {fmt(tiempos)}")
     if 4 in ETAPAS:
+        t0 = time.perf_counter()
         etapa4(PARES, OUT_BASE, CFG, FIXEDS)
+        tiempos = time.perf_counter() - t0
+        print(f"tardó {fmt(tiempos)}")
     print("Listo")

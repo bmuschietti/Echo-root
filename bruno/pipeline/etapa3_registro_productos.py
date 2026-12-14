@@ -151,14 +151,14 @@ def etapa3(pares, out_base, cfg, fixeds=None):
     ids = {p[:3]: p for p in pares}
     for id_f in (fixeds or sorted(ids)):
 
-        print("---Registrando al fixed {id_f}")
+        print(f"---Registrando al fixed {id_f}")
 
-        out = os.path.join(out_base, "etapa3", f"fixed_ids[id_f]")
+        out = os.path.join(out_base, "etapa3", ids[id_f])
         os.makedirs(out, exist_ok=True)
         e2_f = os.path.join(out_base, "etapa2", ids[id_f])
         for id_m in sorted(ids):
 
-            print("-----Moving {id_m}")
+            print(f"-----Moving {id_m}")
 
             if id_m == id_f:
                 continue
