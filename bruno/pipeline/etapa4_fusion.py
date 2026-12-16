@@ -11,8 +11,8 @@ def fusionar(id_f, ids, out_base, cfg):
     """Suma el fixed con los otros 5 productos remuestreados en una grilla grande."""
     out = os.path.join(out_base, "etapa4", ids[id_f])
     ruta_suma = os.path.join(out, "suma.nii.gz")
-    if os.path.exists(ruta_suma):  # salta si ya existe
-        return
+    # if os.path.exists(ruta_suma):  # salta si ya existe
+    #     return
     os.makedirs(out, exist_ok=True)
 
     ref = itk.imread(os.path.join(out_base, "etapa2", ids[id_f], "producto_limpio.nii.gz"), itk.F)

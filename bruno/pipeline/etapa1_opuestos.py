@@ -42,7 +42,7 @@ def parametros_elastix():
     pb["Registration"] = ["MultiMetricMultiResolutionRegistration"]
     pb["Metric"] = ["AdvancedMeanSquares", "TransformRigidityPenalty"]
     pb["Metric0Weight"] = ["1.0"]
-    pb["Metric1Weight"] = ["1.0"]
+    pb["Metric1Weight"] = ["10000.0"]
     pb["LinearityConditionWeight"] = ["100.0"]
     pb["OrthonormalityConditionWeight"] = ["1.0"]
     pb["PropernessConditionWeight"] = ["2.0"]
@@ -50,8 +50,9 @@ def parametros_elastix():
     pb["NumberOfResolutions"] = ["3"]
     pb["GridSpacingSchedule"] = ["4.0", "2.0", "1.0"]
     pb["ImagePyramidSchedule"] = ["8", "8", "1", "4", "4", "1", "2", "2", "1"]
-    pb["MaximumNumberOfIterations"] = ["500"]
+    pb["MaximumNumberOfIterations"] = ["300"]
     pb["NumberOfSpatialSamples"] = ["200000"]
+    pb["RequiredRatioOfValidSamples"] = ["0.1"]
     pb["ResultImagePixelType"] = ["float"]
     po.AddParameterMap(pb)
     return po
@@ -63,8 +64,8 @@ def registrar_par(vol_f, vol_m, id_f, id_m, out_base, cfg):
 
     """Registra m (flip 180°) contra f y guarda el producto en disco."""
     out = os.path.join(out_base, "etapa1", f"{id_f}_{id_m}")
-    if os.path.exists(os.path.join(out, "producto.nii.gz")):  # salta si ya existe
-        return
+    # if os.path.exists(os.path.join(out, "producto.nii.gz")):  # salta si ya existe
+    #     return
     os.makedirs(out, exist_ok=True)
 
     spacing = tuple(cfg["spacing"])  # (x, y, z)
@@ -89,7 +90,7 @@ def registrar_par(vol_f, vol_m, id_f, id_m, out_base, cfg):
     # Registro rígido + B-spline
     resultado, params = itk.elastix_registration_method(
         fixed, moving, parameter_object=parametros_elastix(),
-        fixed_mask=mask, log_to_console=False)
+        fixed_mask=mask, log_to_console=True)
     res_np = itk.array_from_image(resultado)
     print(f"{id_f}_{id_m} MSE antes/después: "
           f"{np.mean((fixed_np - moving_np)**2):.4f} / {np.mean((fixed_np - res_np)**2):.4f}")

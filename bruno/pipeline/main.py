@@ -10,21 +10,21 @@ from etapa3_registro_productos import etapa3
 from etapa4_fusion import etapa4
 
 # --- Entradas (hardcodeadas) ---
-CARPETA_DICOM = "data/Escaneo 22-7/Superficial"   # contiene 001.dcm ... 006.dcm
-OUT_BASE = "bruno/volumenes/superficial_22_7"
+CARPETA_DICOM = "bruno/volumenes/escaneos_11_12/superficial_01"   # contiene 001.dcm ... 006.dcm
+OUT_BASE = "bruno/volumenes/escaneos_11_12/superficial_01/reconstruccion"
 ETAPAS = [1, 2, 3, 4]    # etapas a correr
-FIXEDS = None            # ej. ["006"] para restringir etapas 3 y 4; None = los 6
-RENOMBRAR = False
+FIXEDS = ["006"]            # ej. ["006"] para restringir etapas 3 y 4; None = los 6
+RENOMBRAR = True
 
 CFG = {
     # Etapa 1
     "spacing": [0.156661, 0.156661, 0.813],
     "crop": [115, 690, 400, 620],     # fila_min, fila_max, col_min, col_max
-    "mask_y": [50, 480],
+    "mask_y": [50, 450],
     "percentiles": [1.0, 99.0],
     # Etapa 2
     "filas_cero": [[0, 60], [440, 575]],
-    "frames_cero": 24,
+    "frames_cero": 0,
     "percentil_seg": 95,
     "sigma_px": 1.5,
     # Etapa 3

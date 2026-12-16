@@ -18,8 +18,8 @@ def segmentar_producto(par, out_base, cfg):
     """Lee el producto de etapa1, limpia, segmenta y guarda en etapa2."""
     out = os.path.join(out_base, "etapa2", par)
     ruta_seg = os.path.join(out, "producto_seg.nii.gz")
-    if os.path.exists(ruta_seg):  # salta si ya existe
-        return
+    # if os.path.exists(ruta_seg):  # salta si ya existe
+    #     return
     os.makedirs(out, exist_ok=True)
 
     ref = itk.imread(os.path.join(out_base, "etapa1", par, "producto.nii.gz"), itk.F)
