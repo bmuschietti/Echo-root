@@ -6,7 +6,9 @@ import itk
 
 def recortar(vol, cfg):
     f0, f1, c0, c1 = cfg["crop"]
-    return vol[:, f0:f1, c0:c1]
+    # Filas de sobra al final: (profundidad - distancia entre paredes) / spacing_Y
+    sobra = max(0, round((cfg["profundidad_cm"] - cfg["distancia_paredes_cm"]) * 10 / cfg["spacing"][1]))
+    return vol[:, f0:f1 - sobra, c0:c1]
 
 
 def a_itk(vol, spacing):
@@ -42,7 +44,7 @@ def parametros_elastix():
     pb["Registration"] = ["MultiMetricMultiResolutionRegistration"]
     pb["Metric"] = ["AdvancedMeanSquares", "TransformRigidityPenalty"]
     pb["Metric0Weight"] = ["1.0"]
-    pb["Metric1Weight"] = ["10000.0"]
+    pb["Metric1Weight"] = ["0.0"]
     pb["LinearityConditionWeight"] = ["100.0"]
     pb["OrthonormalityConditionWeight"] = ["1.0"]
     pb["PropernessConditionWeight"] = ["2.0"]
@@ -64,8 +66,8 @@ def registrar_par(vol_f, vol_m, id_f, id_m, out_base, cfg):
 
     """Registra m (flip 180°) contra f y guarda el producto en disco."""
     out = os.path.join(out_base, "etapa1", f"{id_f}_{id_m}")
-    # if os.path.exists(os.path.join(out, "producto.nii.gz")):  # salta si ya existe
-    #     return
+    #if os.path.exists(os.path.join(out, "producto.nii.gz")):  # salta si ya existe
+    #    return
     os.makedirs(out, exist_ok=True)
 
     spacing = tuple(cfg["spacing"])  # (x, y, z)
@@ -90,7 +92,7 @@ def registrar_par(vol_f, vol_m, id_f, id_m, out_base, cfg):
     # Registro rígido + B-spline
     resultado, params = itk.elastix_registration_method(
         fixed, moving, parameter_object=parametros_elastix(),
-        fixed_mask=mask, log_to_console=True)
+        fixed_mask=mask, log_to_console=False)
     res_np = itk.array_from_image(resultado)
     print(f"{id_f}_{id_m} MSE antes/después: "
           f"{np.mean((fixed_np - moving_np)**2):.4f} / {np.mean((fixed_np - res_np)**2):.4f}")

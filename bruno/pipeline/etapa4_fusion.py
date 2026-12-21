@@ -54,9 +54,9 @@ def fusionar(id_f, ids, out_base, cfg):
     nz = min([nz0] + [r.shape[0] for r in res])
     fixed_big = np.zeros((nz, ny, nx), np.float32)
     fixed_big[:, py:py + h, px:px + w] = fixed_full[-nz:]
-    suma = fixed_big + sum(r[-nz:] for r in res)
+    prom = (fixed_big + sum(r[-nz:] for r in res)) / 6
 
-    img = itk.image_from_array(suma.astype(np.float32))
+    img = itk.image_from_array(prom.astype(np.float32))
     img.SetSpacing(tuple(float(v) for v in sp))
     img.SetOrigin(tuple(float(v) for v in org_big))
     img.SetDirection(ref.GetDirection())

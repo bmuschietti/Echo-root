@@ -12,24 +12,24 @@ from etapa4_fusion import etapa4
 # --- Entradas (hardcodeadas) ---
 CARPETA_DICOM = "bruno/volumenes/escaneos_11_12/superficial_01"   # contiene 001.dcm ... 006.dcm
 OUT_BASE = "bruno/volumenes/escaneos_11_12/superficial_01/reconstruccion"
-ETAPAS = [1, 2, 3, 4]    # etapas a correr
+ETAPAS = [3,4]    # etapas a correr
 FIXEDS = ["006"]            # ej. ["006"] para restringir etapas 3 y 4; None = los 6
 RENOMBRAR = True
 
 CFG = {
     # Etapa 1
-    "spacing": [0.156661, 0.156661, 0.813],
+    #"spacing": [0.156661, 0.156661, 0.813],  ahora se calcula del dicom
     "crop": [115, 690, 400, 620],     # fila_min, fila_max, col_min, col_max
-    "mask_y": [50, 450],
+    "mask_y": [50, 430],
     "percentiles": [1.0, 99.0],
     # Etapa 2
-    "filas_cero": [[0, 60], [440, 575]],
+    "filas_cero": [[0, 50], [445, 460]],
     "frames_cero": 0,
     "percentil_seg": 95,
-    "sigma_px": 1.5,
+    "sigma_px": 0,
     # Etapa 3
     "icp_umbral_seg": 0.5,
-    "icp_max_dist_mm": 30,
+    "icp_max_dist_mm": 20,
     "icp_n_max": 200000,
     "bs_grilla_mm": ["10", "10", "20"],
     "bs_schedule_grilla": ["4", "2", "2"],
@@ -37,11 +37,26 @@ CFG = {
     "bs_peso_propiedad": "20",
     "bs_peso_ortonorm": "1",
     "bs_peso_lineal": "100",
-    "bs_iteraciones": "40",
+    "bs_iteraciones": "50",
     # Etapa 4
     "margen_mm": 5,
+    #extra
+    "vel_z": 15.5,                 # mm/s, velocidad del carro
+    "profundidad_cm": 9,           # a mano, el DICOM no la guarda
+    "distancia_paredes_cm": 7,
 }
 # -------------------------------
+
+
+def leer_spacing(ruta, vel_z=15.5):
+    # Devuelve (x, y, z) en mm
+    d = pydicom.dcmread(ruta, stop_before_pixels=True)
+    r = d.SequenceOfUltrasoundRegions[0]
+    ft = np.array(d.FrameTimeVector, float)
+    ft = ft[ft > 0]                              # sin el primer 0
+    return (r.PhysicalDeltaX * 10,               # cm -> mm
+            r.PhysicalDeltaY * 10,
+            vel_z * ft.mean() / 1000)            # mm/s * s
 
 def fmt(s):
     h, r = divmod(int(s), 3600)
@@ -95,6 +110,8 @@ if __name__ == "__main__":
         rename_dicom_files_sequentially(CARPETA_DICOM)    
     if 1 in ETAPAS:  # los DICOM solo se cargan si hace falta la etapa 1
         t0 = time.perf_counter()
+        CFG["spacing"] = list(leer_spacing(os.path.join(CARPETA_DICOM, "001.dcm"), CFG["vel_z"]))
+        print("Spacing (x, y, z) mm:", CFG["spacing"])
         vols = {i: cargar_dicom(os.path.join(CARPETA_DICOM, f"{i}.dcm")) for i in IDS}
         etapa1(vols, OUT_BASE, CFG)
         del vols

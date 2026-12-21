@@ -34,5 +34,10 @@ def resumen(ruta, vel_z=15.5):
         if el.tag != (0x7FE0, 0x0010):
             print(el.tag, el.name, "=", str(el.value)[:80])
 
-for ruta in ["data/Escaneo 22-7/Superficial/001.dcm"]:
-    resumen(ruta)
+# for ruta in ["bruno/volumenes/escaneos_11_12/superficial_01/004.dcm"]:
+#     resumen(ruta)
+
+import pydicom
+for i in ["001", "004"]:
+    d = pydicom.dcmread(f"{"bruno/volumenes/escaneos_11_12/superficial_01"}/{i}.dcm", stop_before_pixels=True)
+    print(i, d.NumberOfFrames)

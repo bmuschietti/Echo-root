@@ -30,14 +30,20 @@ def angulo(id_f, id_m):
     return 180 if a == -180 else a
 
 
-def icp(ref, fixed_np, moving_np, ang, ruta_txt, cfg, rng):
+def icp(ref, fixed_np, moving_np, ang, ruta_txt, cfg, rng, id_f, id_m):
     nz, h, w = fixed_np.shape
     sp, org = np.array(itk.spacing(ref)), np.array(itk.origin(ref))
     D = itk.array_from_matrix(ref.GetDirection())
     n_max = cfg["icp_n_max"]
 
     M = cv2.getRotationMatrix2D(((w - 1) / 2, (h - 1) / 2), -ang, 1.0)
-    banda = banda_coincidencia(M, h, w)
+
+    if abs(int(id_f) - int(id_m)) == 3: #volumenes opuestos quitamos los bordes
+        y0, y1 = cfg["mask_y"]
+        banda = np.zeros((h, w), dtype=bool)
+        banda[max(0, y0):min(h, y1), :] = True
+    else:
+        banda = banda_coincidencia(M, h, w)
 
     def a_mm(x, y, z):
         idx = np.stack([x, y, z], axis=1).astype(np.float64)
@@ -51,11 +57,13 @@ def icp(ref, fixed_np, moving_np, ang, ruta_txt, cfg, rng):
     d = banda[yf, xf]
     P_fixed = submuestrear(a_mm(xf[d], yf[d], zf[d]))
 
-    # Nube del moving con la rotación inicial aplicada
+# Nube del moving con la rotación inicial aplicada
     zm, ym, xm = np.nonzero(moving_np > cfg["icp_umbral_seg"])
     xr = M[0, 0] * xm + M[0, 1] * ym + M[0, 2]
     yr = M[1, 0] * xm + M[1, 1] * ym + M[1, 2]
     d = (xr >= -0.5) & (xr <= w - 0.5) & (yr >= -0.5) & (yr <= h - 0.5)
+    if abs(int(id_f) - int(id_m)) == 3:
+        d &= (yr >= y0) & (yr < y1)
     P_moving = submuestrear(a_mm(xr[d], yr[d], zm[d]))
 
     # ICP rígido
@@ -100,14 +108,19 @@ def icp(ref, fixed_np, moving_np, ang, ruta_txt, cfg, rng):
 ''')
 
 
-def bspline(ref, fixed_np, moving_np, ang, ruta_icp, ruta_vol, ruta_txt, cfg):
+def bspline(ref, fixed_np, moving_np, ang, ruta_icp, ruta_vol, ruta_txt, cfg, id_f, id_m):
     nz, h, w = fixed_np.shape
     fixed = itk.image_from_array(fixed_np.astype(np.float32));   fixed.CopyInformation(ref)
     moving = itk.image_from_array(moving_np.astype(np.float32)); moving.CopyInformation(ref)
 
     # Máscara de coincidencia (misma banda que el ICP)
     M = cv2.getRotationMatrix2D(((w - 1) / 2, (h - 1) / 2), -ang, 1.0)
-    m2 = banda_coincidencia(M, h, w).astype(np.uint8)
+    if abs(int(id_f) - int(id_m)) == 3:
+        y0, y1 = cfg["mask_y"]
+        m2 = np.zeros((h, w), dtype=np.uint8)
+        m2[max(0, y0):min(h, y1), :] = 1
+    else:
+        m2 = banda_coincidencia(M, h, w).astype(np.uint8)
     mask = itk.image_from_array(np.broadcast_to(m2, (nz, h, w)).copy())
     mask.CopyInformation(ref)
 
@@ -165,8 +178,8 @@ def etapa3(pares, out_base, cfg, fixeds=None):
             ruta_icp = os.path.join(out, f"moving{id_m}_transform_icp.txt")
             ruta_vol = os.path.join(out, f"moving{id_m}_registrado.nii.gz")
             ruta_bs = os.path.join(out, f"moving{id_m}_transform_bspline.txt")
-            if os.path.exists(ruta_bs):  # salta si ya existe (es lo último que se escribe)
-                continue
+            #if os.path.exists(ruta_bs):  # salta si ya existe (es lo último que se escribe)
+            #    continue
             ang = angulo(id_f, id_m)
             e2_m = os.path.join(out_base, "etapa2", ids[id_m])
             print(f"Fixed {id_f} | moving {id_m} ({ang}°)")
@@ -174,12 +187,12 @@ def etapa3(pares, out_base, cfg, fixeds=None):
             # 1) ICP sobre los _seg
             ref, f_seg, m_seg = cargar_par(os.path.join(e2_f, "producto_seg.nii.gz"),
                                            os.path.join(e2_m, "producto_seg.nii.gz"))
-            icp(ref, f_seg, m_seg, ang, ruta_icp, cfg, rng)
+            icp(ref, f_seg, m_seg, ang, ruta_icp, cfg, rng, id_f, id_m)
 
             # 2) B-spline sobre los _limpio, partiendo del ICP
             ref, f_lim, m_lim = cargar_par(os.path.join(e2_f, "producto_limpio.nii.gz"),
                                            os.path.join(e2_m, "producto_limpio.nii.gz"))
-            bspline(ref, f_lim, m_lim, ang, ruta_icp, ruta_vol, ruta_bs, cfg)
+            bspline(ref, f_lim, m_lim, ang, ruta_icp, ruta_vol, ruta_bs, cfg, id_f, id_m)
 
         print("---Listo!")
 
