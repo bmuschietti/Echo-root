@@ -12,7 +12,7 @@ from etapa4_fusion import etapa4
 # --- Entradas (hardcodeadas) ---
 CARPETA_DICOM = "bruno/volumenes/escaneos_11_12/superficial_01"   # contiene 001.dcm ... 006.dcm
 OUT_BASE = "bruno/volumenes/escaneos_11_12/superficial_01/reconstruccion"
-ETAPAS = [3,4]    # etapas a correr
+ETAPAS = [1]    # etapas a correr
 FIXEDS = ["006"]            # ej. ["006"] para restringir etapas 3 y 4; None = los 6
 RENOMBRAR = True
 
@@ -20,7 +20,7 @@ CFG = {
     # Etapa 1
     #"spacing": [0.156661, 0.156661, 0.813],  ahora se calcula del dicom
     "crop": [115, 690, 400, 620],     # fila_min, fila_max, col_min, col_max
-    "mask_y": [50, 430],
+    "mask_y": [50, 420],
     "percentiles": [1.0, 99.0],
     # Etapa 2
     "filas_cero": [[0, 50], [445, 460]],

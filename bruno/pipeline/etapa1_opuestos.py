@@ -29,7 +29,7 @@ def parametros_elastix():
     po = itk.ParameterObject.New()
     # Rígido
     p = po.GetDefaultParameterMap("rigid")
-    p["Metric"] = ["AdvancedMeanSquares"]
+    p["Metric"] = ["AdvancedNormalizedCorrelation"]
     p["AutomaticTransformInitialization"] = ["true"]
     p["AutomaticTransformInitializationMethod"] = ["GeometricalCenter"]
     p["AutomaticScalesEstimation"] = ["true"]
@@ -42,18 +42,19 @@ def parametros_elastix():
     # B-spline
     pb = po.GetDefaultParameterMap("bspline")
     pb["Registration"] = ["MultiMetricMultiResolutionRegistration"]
-    pb["Metric"] = ["AdvancedMeanSquares", "TransformRigidityPenalty"]
+    pb["Metric"] = ["AdvancedNormalizedCorrelation", "TransformRigidityPenalty"]
     pb["Metric0Weight"] = ["1.0"]
-    pb["Metric1Weight"] = ["0.0"]
+    pb["Metric1Weight"] = ["1.0"]
     pb["LinearityConditionWeight"] = ["100.0"]
     pb["OrthonormalityConditionWeight"] = ["1.0"]
     pb["PropernessConditionWeight"] = ["2.0"]
-    pb["FinalGridSpacingInPhysicalUnits"] = ["10", "10", "20"]
+    pb["FinalGridSpacingInPhysicalUnits"] = ["20", "20", "40"]
     pb["NumberOfResolutions"] = ["3"]
     pb["GridSpacingSchedule"] = ["4.0", "2.0", "1.0"]
     pb["ImagePyramidSchedule"] = ["8", "8", "1", "4", "4", "1", "2", "2", "1"]
-    pb["MaximumNumberOfIterations"] = ["300"]
+    pb["MaximumNumberOfIterations"] = ["100"]
     pb["NumberOfSpatialSamples"] = ["200000"]
+    pb["ImageSampler"] = ["Full"]
     pb["RequiredRatioOfValidSamples"] = ["0.1"]
     pb["ResultImagePixelType"] = ["float"]
     po.AddParameterMap(pb)
@@ -92,7 +93,7 @@ def registrar_par(vol_f, vol_m, id_f, id_m, out_base, cfg):
     # Registro rígido + B-spline
     resultado, params = itk.elastix_registration_method(
         fixed, moving, parameter_object=parametros_elastix(),
-        fixed_mask=mask, log_to_console=False)
+        fixed_mask=mask, log_to_console=True)
     res_np = itk.array_from_image(resultado)
     print(f"{id_f}_{id_m} MSE antes/después: "
           f"{np.mean((fixed_np - moving_np)**2):.4f} / {np.mean((fixed_np - res_np)**2):.4f}")
@@ -139,5 +140,7 @@ def etapa1(vols, out_base, cfg):
     for i, id_f in enumerate(ids):
         id_m = ids[(i + 3) % 6]  # cara opuesta
         registrar_par(vols[id_f], vols[id_m], id_f, id_m, out_base, cfg)
+
+    #registrar_par(vols[ids[0]], vols[ids[0]], ids[0], ids[1], out_base, cfg)
 
     print("FIN ETAPA 1")
