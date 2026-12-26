@@ -10,8 +10,8 @@ from etapa3_registro_productos import etapa3
 from etapa4_fusion import etapa4
 
 # --- Entradas (hardcodeadas) ---
-CARPETA_DICOM = "bruno/volumenes/escaneos_11_12/superficial_01"   # contiene 001.dcm ... 006.dcm
-OUT_BASE = "bruno/volumenes/escaneos_11_12/superficial_01/reconstruccion"
+CARPETA_DICOM = "bruno/volumenes/escaneos_11_12/superficial_02"   # contiene 001.dcm ... 006.dcm
+OUT_BASE = "bruno/volumenes/escaneos_11_12/superficial_02/reconstruccion"
 ETAPAS = [1]    # etapas a correr
 FIXEDS = ["006"]            # ej. ["006"] para restringir etapas 3 y 4; None = los 6
 RENOMBRAR = True
