@@ -1,4 +1,5 @@
 import numpy as np
+import cv2
 import vtk
 import itk
 import pydicom
@@ -11,6 +12,9 @@ GRILLA_ESCANEO = (568, 568, 195)           # (x, y, z) vóxeles del recorte
 FLIP_Z = False                             # True si la tapa quedó abajo respecto del escaneo
 #RUTA_COMPLETO = "bruno/volumenes/escaneos_11_12/superficial_02/stl_volumen_completo.nii.gz"
 RUTA_EN_GRILLA = "bruno/volumenes/escaneos_11_12/superficial_02/stl_grilla_escaneo.nii.gz"
+
+CARA_STL = 6    # cara en cuya pose está el STL
+CARA_SUMA = 3   # cara fixed de la suma
 
 def leer_spacing(ruta, vel_z=15.5):
     # Devuelve (x, y, z) en mm
@@ -91,6 +95,19 @@ sx_src = slice((nx_a - nx) // 2, (nx_a - nx) // 2 + nx)
 sx_dst = slice((nx_s - nx) // 2, (nx_s - nx) // 2 + nx)
 
 out[sz_dst, sy_dst, sx_dst] = arr[sz_src, sy_src, sx_src]
+
+# Ángulo horario fixed (suma) -> moving (STL), en (-180, 180]
+ang = ((CARA_STL - CARA_SUMA) * 60 + 180) % 360 - 180
+ang = 180 if ang == -180 else ang
+
+# Misma matriz 2D que usa el pipeline, sobre el centro de la grilla
+h, w = out.shape[1:]
+M = cv2.getRotationMatrix2D(((w - 1) / 2, (h - 1) / 2), -ang, 1.0)
+
+# Se rota cada frame (vecino más cercano para conservar el 0/1)
+for z in range(out.shape[0]):
+    out[z] = cv2.warpAffine(out[z], M, (w, h), flags=cv2.INTER_NEAREST)
+print(f"STL rotado {ang}° (cara {CARA_STL} -> {CARA_SUMA})")
 
 vol = itk.image_from_array(out)
 vol.CopyInformation(ref)                            # origen, spacing y dirección de la suma
