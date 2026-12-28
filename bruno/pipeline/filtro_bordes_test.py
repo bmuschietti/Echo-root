@@ -4,8 +4,8 @@ import matplotlib.pyplot as plt
 from scipy.ndimage import gaussian_filter1d
 
 # --- Parámetros ---
-RUTA = "bruno/volumenes/escaneos_11_12/superficial_01/003.dcm"
-FRAME = 70
+RUTA = "bruno/volumenes/escaneos_11_12/superficial_01/001.dcm"
+FRAME = 80
 CROP = [115, 690, 400, 620]   # fila_min, fila_max, col_min, col_max
 SIGMA = 3     
 profundidad = 10
@@ -73,8 +73,8 @@ ax[0].imshow(frame, cmap="gray", aspect="auto", vmin=0, vmax=frame.max())
 ax[0].set_title("Original")
 
 ax[1].imshow(filtrado, cmap="gray", aspect="auto", vmin=0, vmax=frame.max())
-for x1, y1, x2, y2 in horiz:                      # segmentos de Hough
-    ax[1].plot([x1, x2], [y1, y2], color="cyan", lw=1)
+# for x1, y1, x2, y2 in horiz:                      # segmentos de Hough
+#     ax[1].plot([x1, x2], [y1, y2], color="cyan", lw=1)
 ax[1].set_xlim(0, filtrado.shape[1]); ax[1].set_ylim(filtrado.shape[0], 0)
 ax[1].set_title("Filtrado + Hough")
 

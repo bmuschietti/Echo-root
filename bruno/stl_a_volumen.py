@@ -1,15 +1,28 @@
 import numpy as np
 import vtk
 import itk
+import pydicom
 from vtk.util import numpy_support
 
 # --- Parámetros ---
-RUTA_STL = "data/Escaneo 22-7/Raiz resina - 22-7.stl"
-SPACING = (0.156661, 0.156661, 1.318305)   # (x, y, z) mm, escaneo Superficial 001
-GRILLA_ESCANEO = (680, 681, 187)           # (x, y, z) vóxeles del recorte
+RUTA_STL = "bruno/volumenes/escaneos_11_12/fantoma2_cut.stl"
+ruta_escaneo = "bruno/volumenes/escaneos_11_12/superficial_02/001.dcm"
+GRILLA_ESCANEO = (568, 568, 195)           # (x, y, z) vóxeles del recorte
 FLIP_Z = False                             # True si la tapa quedó abajo respecto del escaneo
-RUTA_COMPLETO = "bruno/volumenes/superficial/stl_volumen_completo.nii.gz"
-RUTA_EN_GRILLA = "bruno/volumenes/superficial/stl_volumen_grilla_escaneo.nii.gz"
+#RUTA_COMPLETO = "bruno/volumenes/escaneos_11_12/superficial_02/stl_volumen_completo.nii.gz"
+RUTA_EN_GRILLA = "bruno/volumenes/escaneos_11_12/superficial_02/stl_grilla_escaneo.nii.gz"
+
+def leer_spacing(ruta, vel_z=15.5):
+    # Devuelve (x, y, z) en mm
+    d = pydicom.dcmread(ruta, stop_before_pixels=True)
+    r = d.SequenceOfUltrasoundRegions[0]
+    ft = np.array(d.FrameTimeVector, float)
+    ft = ft[ft > 0]                              # sin el primer 0
+    return (r.PhysicalDeltaX * 10,               # cm -> mm
+            r.PhysicalDeltaY * 10,
+            vel_z * ft.mean() / 1000)            # mm/s * s
+
+SPACING = list(leer_spacing(ruta_escaneo, vel_z=15.5))
 
 # --- Leer STL ---
 reader = vtk.vtkSTLReader()
@@ -49,12 +62,16 @@ if FLIP_Z:
 print("Volumen STL (z, y, x):", arr.shape, "| vóxeles = 1:", int(arr.sum()))
 
 
-RUTA_SUMA = "bruno/volumenes/superficial/final/suma_final.nii.gz"
+RUTA_SUMA =  "bruno/volumenes/escaneos_11_12/superficial_02/reconstruccion/002_005/suma.nii.gz"
 
 ref = itk.imread(RUTA_SUMA, itk.F)
 shape_ref = itk.array_from_image(ref).shape        # (z, y, x)
 
 out = np.zeros(shape_ref, dtype=np.uint8)
+
+print("Extensión STL (mm):", [round(b[2*i+1] - b[2*i], 1) for i in range(3)])  # x, y, z
+print("arr (z,y,x):", arr.shape, "| suma (z,y,x):", shape_ref)
+print("Spacing usado (x,y,z):", SPACING)
 
 # Z: alineado al último frame (techo). XY: centrado.
 nz_s, ny_s, nx_s = shape_ref
