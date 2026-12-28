@@ -10,10 +10,10 @@ from etapa3_registro_productos import etapa3
 from etapa4_fusion import etapa4
 
 # --- Entradas (hardcodeadas) ---
-CARPETA_DICOM = "bruno/volumenes/escaneos_11_12/superficial_02"   # contiene 001.dcm ... 006.dcm
-OUT_BASE = "bruno/volumenes/escaneos_11_12/superficial_02/reconstruccion"
-ETAPAS = [1]    # etapas a correr
-FIXEDS = ["006"]            # ej. ["006"] para restringir etapas 3 y 4; None = los 6
+CARPETA_DICOM = "bruno/volumenes/escaneos_11_12/superficial_03"   # contiene 001.dcm ... 006.dcm
+OUT_BASE = "bruno/volumenes/escaneos_11_12/superficial_03/reconstruccion"
+ETAPAS = [2,3,4]    # etapas a correr
+FIXEDS = ["003"]            # ej. ["006"] para restringir etapas 3 y 4; None = los 6
 RENOMBRAR = True
 
 CFG = {
@@ -25,7 +25,7 @@ CFG = {
     # Etapa 2
     "filas_cero": [[0, 50], [445, 460]],
     "frames_cero": 0,
-    "percentil_seg": 95,
+    "percentil_seg": 95,  
     "sigma_px": 0,
     # Etapa 3
     "icp_umbral_seg": 0.5,
@@ -36,13 +36,13 @@ CFG = {
     "bs_peso_penal": "0",
     "bs_peso_propiedad": "20",
     "bs_peso_ortonorm": "1",
-    "bs_peso_lineal": "100",
-    "bs_iteraciones": "50",
+    "bs_peso_lineal": "10",
+    "bs_iteraciones": "80",
     # Etapa 4
     "margen_mm": 5,
     #extra
     "vel_z": 15.5,                 # mm/s, velocidad del carro
-    "profundidad_cm": 9,           # a mano, el DICOM no la guarda
+    "profundidad_cm": 7,           # a mano, el DICOM no la guarda
     "distancia_paredes_cm": 7,
 }
 # -------------------------------

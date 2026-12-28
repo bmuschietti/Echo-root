@@ -136,7 +136,7 @@ def bspline(ref, fixed_np, moving_np, ang, ruta_icp, ruta_vol, ruta_txt, cfg, id
     bs["ErodeMask"] = ["false"]
     bs["ImageSampler"] = ["Full"]
     bs["Registration"] = ["MultiMetricMultiResolutionRegistration"]
-    bs["Metric"] = ["AdvancedMeanSquares", "TransformRigidityPenalty"]
+    bs["Metric"] = ["AdvancedNormalizedCorrelation", "TransformRigidityPenalty"]
     bs["Metric0Weight"] = ["1.0"]
     bs["Metric1Weight"] = [cfg["bs_peso_penal"]]
     bs["PropernessConditionWeight"] = [cfg["bs_peso_propiedad"]]
